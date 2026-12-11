@@ -1,0 +1,209 @@
+[
+  {
+    "action": "receive-errata-pages",
+    "data": {
+      "ticket": "P-NURSERY-001",
+      "actor": "cataloger-林",
+      "pages": [
+        {"page": "甲", "label": "甲页（接苗许可）", "location": "东棚"},
+        {"page": "乙", "label": "乙页（接苗许可）", "location": "西棚"},
+        {"page": "丙", "label": "丙页（接苗许可）", "location": "南棚"}
+      ]
+    },
+    "expect": {"page_count": 3, "received": 3}
+  },
+  {
+    "action": "submit-handover-books",
+    "data": {
+      "ticket": "P-NURSERY-001",
+      "books": [
+        {"shift": "一班", "order": ["甲", "乙", "丙"]},
+        {"shift": "二班", "order": ["甲", "乙", "丙"]},
+        {"shift": "三班", "order": ["甲", "乙", "丙"]}
+      ]
+    },
+    "expect": {"count": 3, "shifts": ["一班", "二班", "三班"]}
+  },
+  {
+    "action": "trial-errata-collation",
+    "data": {"ticket": "P-NURSERY-001"},
+    "expect": {
+      "best_total_order": ["甲", "乙", "丙"],
+      "total_rechecks": 0,
+      "max_shift_rechecks": 0,
+      "effective_location": "南棚"
+    }
+  },
+  {
+    "action": "recheck-sheet",
+    "data": {"ticket": "P-NURSERY-001", "shift": "一班"},
+    "expect": {"count": 0, "roll_order": ["甲", "乙", "丙"]}
+  },
+  {
+    "action": "check-shift-capacity",
+    "data": {"ticket": "P-NURSERY-001", "cap": 0},
+    "expect": {"feasible": true, "min_total": 0, "order": ["甲", "乙", "丙"]}
+  },
+  {
+    "action": "finalize-errata-roll",
+    "data": {"ticket": "P-NURSERY-001"},
+    "expect": {
+      "decision": "within_caps",
+      "order": ["甲", "乙", "丙"],
+      "total_rechecks": 0,
+      "max_shift_rechecks": 0,
+      "effective_location": "南棚"
+    }
+  },
+  {
+    "action": "publish-errata-roll",
+    "data": {"ticket": "P-NURSERY-001"},
+    "expect": {
+      "version": 1,
+      "changed": true,
+      "order": ["甲", "乙", "丙"],
+      "effective_location": "南棚"
+    }
+  },
+  {
+    "action": "read-errata-version",
+    "data": {"ticket": "P-NURSERY-001", "version": 1},
+    "expect": {
+      "version": 1,
+      "total_rechecks": 0,
+      "max_shift_rechecks": 0,
+      "effective_location": "南棚"
+    }
+  },
+  {
+    "action": "read-current-permit",
+    "data": {"ticket": "P-NURSERY-001"},
+    "expect": {"version": 1, "page_id": "丙", "location": "南棚"}
+  },
+  {
+    "action": "seal-errata-pair",
+    "data": {
+      "ticket": "P-NURSERY-001",
+      "seal_id": "SEAL-FIX-JIA-BING",
+      "before": "甲",
+      "after": "丙",
+      "actor": "archivist-周"
+    },
+    "expect": {"seal_count": 1, "already_sealed": false}
+  },
+  {
+    "action": "trial-errata-collation",
+    "data": {"ticket": "P-NURSERY-001"},
+    "expect": {
+      "best_total_order": ["甲", "乙", "丙"],
+      "total_rechecks": 0,
+      "effective_location": "南棚"
+    }
+  },
+  {
+    "action": "submit-handover-book",
+    "data": {"ticket": "P-NURSERY-001", "shift": "三班", "order": ["丙", "乙", "甲"]},
+    "expect": {"revision": 2, "changed": true}
+  },
+  {
+    "action": "trial-errata-collation",
+    "data": {"ticket": "P-NURSERY-001"},
+    "expect": {
+      "best_total_order": ["甲", "乙", "丙"],
+      "total_rechecks": 3,
+      "max_shift_rechecks": 3,
+      "effective_location": "南棚"
+    }
+  },
+  {
+    "action": "recheck-sheet",
+    "data": {"ticket": "P-NURSERY-001", "shift": "三班"},
+    "expect": {"count": 3, "roll_order": ["甲", "乙", "丙"]}
+  },
+  {
+    "action": "check-shift-capacity",
+    "data": {"ticket": "P-NURSERY-001", "cap": 2},
+    "expect": {"feasible": true, "min_total": 4, "order": ["甲", "丙", "乙"]}
+  },
+  {
+    "action": "finalize-errata-roll",
+    "data": {"ticket": "P-NURSERY-001", "editor_cap": 3, "leader_cap": 2},
+    "expect": {
+      "decision": "archive_policy",
+      "conflict": true,
+      "policy": "balanced",
+      "order": ["甲", "丙", "乙"],
+      "total_rechecks": 4,
+      "max_shift_rechecks": 2,
+      "effective_location": "西棚"
+    }
+  },
+  {
+    "action": "publish-errata-roll",
+    "data": {"ticket": "P-NURSERY-001", "order": ["甲", "丙", "乙"]},
+    "expect": {
+      "version": 2,
+      "changed": true,
+      "order": ["甲", "丙", "乙"],
+      "total_rechecks": 4,
+      "max_shift_rechecks": 2,
+      "effective_location": "西棚"
+    }
+  },
+  {
+    "action": "read-current-permit",
+    "data": {"ticket": "P-NURSERY-001"},
+    "expect": {"version": 2, "page_id": "乙", "location": "西棚"}
+  },
+  {
+    "action": "read-errata-version",
+    "data": {"ticket": "P-NURSERY-001", "version": 1},
+    "expect": {
+      "version": 1,
+      "total_rechecks": 0,
+      "effective_location": "南棚",
+      "order": ["甲", "乙", "丙"]
+    }
+  },
+  {
+    "action": "seal-errata-pair",
+    "data": {"ticket": "P-NURSERY-001", "seal_id": "SEAL-CYCLE", "before": "丙", "after": "甲"},
+    "error": 409
+  },
+  {
+    "action": "read-errata-version",
+    "data": {"ticket": "P-NURSERY-001", "version": 99},
+    "error": 404
+  },
+  {
+    "action": "receive-errata-pages",
+    "data": {
+      "ticket": "P-OTHER-TICKET",
+      "pages": [
+        {"page": "甲", "location": "东棚"},
+        {"page": "乙", "location": "西棚"},
+        {"page": "丙", "location": "南棚"}
+      ]
+    },
+    "expect": {"page_count": 3}
+  },
+  {
+    "action": "submit-handover-books",
+    "data": {"ticket": "P-OTHER-TICKET", "books": [
+      {"shift": "一班", "order": ["甲", "乙", "丙"]},
+      {"shift": "二班", "order": ["甲", "乙", "丙"]},
+      {"shift": "三班", "order": ["甲", "乙", "丙"]}
+    ]},
+    "expect": {"count": 3}
+  },
+  {
+    "action": "publish-errata-roll",
+    "data": {"ticket": "P-OTHER-TICKET"},
+    "expect": {"version": 1, "effective_location": "南棚"}
+  },
+  {
+    "action": "read-current-permit",
+    "data": {"ticket": "P-NURSERY-001"},
+    "expect": {"version": 2, "location": "西棚"}
+  }
+]

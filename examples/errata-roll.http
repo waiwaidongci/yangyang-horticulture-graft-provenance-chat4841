@@ -1,0 +1,166 @@
+@base = http://127.0.0.1:20017
+
+GET {{base}}/health
+
+###
+
+GET {{base}}/v1/actions
+
+###
+
+# 1. 编目员把同票号的三张勘误页一起收下（甲→东棚，乙→西棚，丙→南棚）
+POST {{base}}/v1/actions/receive-errata-pages
+Content-Type: application/json
+
+{
+  "ticket": "P-NURSERY-001",
+  "actor": "cataloger-lin",
+  "pages": [
+    {"page": "jia", "label": "甲页", "location": "东棚"},
+    {"page": "yi", "label": "乙页", "location": "西棚"},
+    {"page": "bing", "label": "丙页", "location": "南棚"}
+  ]
+}
+
+###
+
+# 2. 三个班交来自己见过的页签，照交接簿先后填写
+POST {{base}}/v1/actions/submit-handover-books
+Content-Type: application/json
+
+{
+  "ticket": "P-NURSERY-001",
+  "books": [
+    {"shift": "class-1", "order": ["jia", "yi", "bing"]},
+    {"shift": "class-2", "order": ["jia", "yi", "bing"]},
+    {"shift": "class-3", "order": ["bing", "yi", "jia"]}
+  ]
+}
+
+###
+
+# 3. 试排：枚举六种页序，返回各班处数、返核行与 Pareto 前沿
+POST {{base}}/v1/actions/trial-errata-collation
+Content-Type: application/json
+
+{
+  "ticket": "P-NURSERY-001",
+  "editor_cap": 3,
+  "leader_cap": 2
+}
+
+###
+
+# 4. 班长报“每班最多核 2 处”：全室最少 4 处，确定性页序 jia-bing-yi
+POST {{base}}/v1/actions/check-shift-capacity
+Content-Type: application/json
+
+{
+  "ticket": "P-NURSERY-001",
+  "cap": 2
+}
+
+###
+
+# 5. 班长领取本班返核单（同一对页一行；没见过的页不归该班核）
+POST {{base}}/v1/actions/recheck-sheet
+Content-Type: application/json
+
+{
+  "ticket": "P-NURSERY-001",
+  "shift": "class-3",
+  "order": ["jia", "yi", "bing"]
+}
+
+###
+
+# 6. 档案员给两页原件盖骑缝章：认定 jia 在 yi 之前，中间可夹别页
+#    重试带同一个 Idempotency-Key 或同一个 seal_id 都不会重复记章
+POST {{base}}/v1/actions/seal-errata-pair
+Content-Type: application/json
+Idempotency-Key: errata-seal-001
+
+{
+  "ticket": "P-NURSERY-001",
+  "seal_id": "SEAL-001",
+  "before": "jia",
+  "after": "yi",
+  "actor": "archivist-zhou"
+}
+
+###
+
+# 7. 定卷：总编上限 3（全室）、班长上限 2（每班）；冲突时档案室按
+#    Pareto 前沿与平衡政策裁决，卷签写全室 4 处、最忙班 2 处
+POST {{base}}/v1/actions/finalize-errata-roll
+Content-Type: application/json
+
+{
+  "ticket": "P-NURSERY-001",
+  "editor_cap": 3,
+  "leader_cap": 2,
+  "policy": "balanced"
+}
+
+###
+
+# 8. 也可以拿另一份可行页序来对卷签上的两个数
+POST {{base}}/v1/actions/evaluate-errata-order
+Content-Type: application/json
+
+{
+  "ticket": "P-NURSERY-001",
+  "order": ["jia", "yi", "bing"]
+}
+
+###
+
+# 9. 正式发版：只有这一步切换柜台许可（末页 bing/yi 决定棚）
+POST {{base}}/v1/actions/publish-errata-roll
+Content-Type: application/json
+
+{
+  "ticket": "P-NURSERY-001",
+  "order": ["jia", "bing", "yi"]
+}
+
+###
+
+# 10. 凭版号回读当时的页序、各班处数与生效接苗地点
+POST {{base}}/v1/actions/read-errata-version
+Content-Type: application/json
+
+{
+  "ticket": "P-NURSERY-001",
+  "version": 1
+}
+
+###
+
+# 11. 现场领苗只认最新正式版
+POST {{base}}/v1/actions/read-current-permit
+Content-Type: application/json
+
+{
+  "ticket": "P-NURSERY-001"
+}
+
+###
+
+# 12. 内联试排（不先收档也能算），适合性能自测：三张页三份簿连排 20 次
+POST {{base}}/v1/actions/trial-errata-collation
+Content-Type: application/json
+
+{
+  "pages": [
+    {"page": "jia", "location": "东棚"},
+    {"page": "yi", "location": "西棚"},
+    {"page": "bing", "location": "南棚"}
+  ],
+  "books": [
+    {"shift": "class-1", "order": ["jia", "yi", "bing"]},
+    {"shift": "class-2", "order": ["jia", "yi", "bing"]},
+    {"shift": "class-3", "order": ["bing", "yi", "jia"]}
+  ],
+  "cap": 2
+}

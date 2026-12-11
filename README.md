@@ -47,9 +47,11 @@ service/             业务服务包
     desk.py            Capture follow-up questions and enforce reviewed handoff state transitions.
     index.py           Retrieve snapshot-local evidence and produce extractive, reader-bound proofs.
     releases.py        Stage immutable source snapshots and cut over atomically to a reviewed edition.
+    errata_engine.py   Pure permutation enumeration, per-shift recheck pairs, cap queries and Pareto finalization.
+    errata.py          Errata roll receipts, handover books, cross-seals, drafts, versions and permit cutover.
     workflow.py        Wire each guide's actions through the same transactional operator interface.
-tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
-fixtures/            演示步骤及可复用业务示例输入
+tests/               领域规则、持久化、HTTP 与 CLI 的回归测试（含 test_errata_collation.py）
+fixtures/            演示步骤及可复用业务示例输入（含 errata.json 勘误合卷场景）
 docs/                API、运维与业务操作步骤
 examples/            可执行的 HTTP 请求样例
 Dockerfile           Python 3.11.2 slim 镜像构建
@@ -64,3 +66,19 @@ Makefile             test、demo 和 run 快捷命令
 - [HTTP 接口](docs/API.md)与[HTTP 示例请求](examples/actions.http)
 - [端到端演示](docs/SCENARIO.md)
 - [备份与恢复](docs/OPERATIONS.md)
+- [勘误合卷：同票勘误页、交接簿试排、返核单、双上限定卷、骑缝章与版号回读](docs/ERRATA_ROLL.md)
+- [勘误合卷 HTTP 样例](examples/errata-roll.http)
+
+勘误合卷在同一动作总线上新增 `receive-errata-pages`、`submit-handover-books`、
+`trial-errata-collation`、`recheck-sheet`、`check-shift-capacity`、
+`finalize-errata-roll`、`seal-errata-pair`、`publish-errata-roll`、
+`read-errata-version`、`read-current-permit` 等动作（含同义与中文别名，见
+`python3 -m service actions`）。完整走查：
+
+```sh
+python3 -m service --db state/errata-demo.sqlite3 demo --scenario fixtures/errata.json
+python3 -m unittest tests.test_errata_collation -v
+```
+
+试排只计算页序与各班返核处数，不改变柜台许可；只有 `publish-errata-roll`
+按选定末页原子切换该票最新正式版的接苗地点，其他票照旧。
